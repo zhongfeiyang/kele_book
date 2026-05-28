@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+    <title>🐴 小马过河 · 快乐识字园</title>
+    <style>
+        :root {
+            --sky: #d4edff;
+            --grass: #c8e6c9;
+            --river: #64b5f6;
+            --sun: #ffd54f;
+            --card: #fffef9;
+            --shadow: 0 8px 32px rgba(90, 60, 30, 0.12);
+            --radius: 26px;
+            --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --font: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', 'STHeiti', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background: linear-gradient(180deg, #b8dff0 0%, #dcedc8 60%, #a5d6a7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            background-attachment: fixed;
+        }
+
+        .bg-clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.35;
+        }
+        .cloud {
+            position: absolute;
+            font-size: 70px;
+            animation: cloudFloat 18s linear infinite;
+        }
+        .cloud:nth-child(1) { top: 5%; left: -80px; animation-duration: 22s; font-size: 80px; }
+        .cloud:nth-child(2) { top: 18%; right: -60px; animation-duration: 20s; animation-delay: -5s; font-size: 65px; }
+        .cloud:nth-child(3) { top: 60%; left: -100px; animation-duration: 25s; animation-delay: -10s; font-size: 90px; }
+        @keyframes cloudFloat {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 200px)); }
+        }
+
+        .story-book {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 520px;
+            background: rgba(255, 255, 250, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 34px;
+            box-shadow: var(--shadow), 0 0 0 2px rgba(255,255,240,0.7);
+            padding: 18px 16px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            border: 3px solid #fff;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .title-horse {
+            font-size: 42px;
+            animation: horseJump 1.4s var(--bounce) infinite;
+        }
+        @keyframes horseJump {
+            0%,100% { transform: translateY(0); }
+            40% { transform: translateY(-10px) rotate(-3deg); }
+            70% { transform: translateY(2px) rotate(2deg); }
+        }
+        .title-text {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #6d4c41;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .star-badge {
+            background: #fff9c4;
+            padding: 7px 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            color: #f9a825;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(255, 183, 77, 0.3);
+            border: 2px dashed #ffb300;
+            transition: transform 0.3s var(--bounce);
+        }
+        .star-badge.pulse {
+            animation: starPop 0.5s var(--bounce);
+        }
+        @keyframes starPop {
+            0%,100% { transform: scale(1); }
+            40% { transform: scale(1.2); }
+        }
+        .star-icon {
+            font-size: 24px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 6px;
+            background: #f5f0e6;
+            border-radius: 32px;
+            padding: 4px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .mode-tab {
+            padding: 9px 14px;
+            border-radius: 28px;
+            border: none;
+            background: transparent;
+            font-weight: 700;
+            font-size: 0.9rem;
+            font-family: var(--font);
+            color: #8d6e63;
+            cursor: pointer;
+            transition: all 0.3s var(--bounce);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .mode-tab.active {
+            background: white;
+            color: #d84315;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .scene-card {
+            width: 100%;
+            background: #fffef5;
+            border-radius: 24px;
+            padding: 18px 14px 14px;
+            box-shadow: 0 6px 24px rgba(139, 90, 43, 0.15);
+            position: relative;
+            overflow: hidden;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 3px solid #ffe0b2;
+            transition: all 0.3s var(--bounce);
+        }
+        .scene-bg-element {
+            position: absolute;
+            font-size: 50px;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .scene-bg-element.top-right { top: 4px; right: 10px; animation: floatSlow 4s ease-in-out infinite; }
+        .scene-bg-element.bottom-left { bottom: 2px; left: 8px; animation: floatSlow 5s ease-in-out infinite reverse; }
+        @keyframes floatSlow {
+            0%,100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-8px) rotate(5deg); }
+        }
+
+        .story-emoji {
+            font-size: 75px;
+            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.15));
+            animation: gentleBob 3s ease-in-out infinite;
+        }
+        @keyframes gentleBob {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .pinyin-box {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: #e1f5fe;
+            padding: 3px 18px;
+            border-radius: 20px;
+            color: #0277bd;
+            letter-spacing: 2px;
+        }
+
+        .big-character {
+            font-size: clamp(90px, 22vw, 130px);
+            font-weight: 900;
+            color: #4e342e;
+            cursor: pointer;
+            transition: 0.25s var(--bounce);
+            line-height: 1;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.06);
+            position: relative;
+        }
+        .big-character:hover {
+            transform: scale(1.07);
+            color: #d84315;
+        }
+        .big-character.bounce-char {
+            animation: charPop 0.5s var(--bounce);
+        }
+        @keyframes charPop {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.22); }
+            60% { transform: scale(0.92); }
+            100% { transform: scale(1); }
+        }
+        .word-usage {
+            font-size: 1.1rem;
+            background: #fff8e1;
+            padding: 5px 16px;
+            border-radius: 18px;
+            font-weight: 600;
+            color: #5d4037;
+            border: 1px dashed #ffb74d;
+        }
+        .word-usage strong {
+            color: #d84315;
+            font-size: 1.25rem;
+        }
+
+        .speak-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: #ff7043;
+            color: white;
+            font-size: 26px;
+            cursor: pointer;
+            box-shadow: 0 5px 18px rgba(255, 112, 67, 0.4);
+            transition: 0.3s var(--bounce);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .speak-btn:active { transform: scale(0.85); }
+        .speak-btn.speaking {
+            animation: speakPulse 0.6s ease-in-out infinite;
+            background: #d84315;
+        }
+        @keyframes speakPulse {
+            0%,100% { box-shadow: 0 0 0 0 rgba(255,112,67,0.6); }
+            50% { box-shadow: 0 0 0 22px rgba(255,112,67,0); }
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .nav-arrow {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 3px solid #ffccbc;
+            background: white;
+            font-size: 20px;
+            cursor: pointer;
+            color: #d84315;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            transition: 0.3s var(--bounce);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-arrow:active { transform: scale(0.85); }
+        .nav-arrow:disabled { opacity: 0.3; pointer-events: none; }
+        .page-indicator {
+            font-weight: 700;
+            background: #efebe9;
+            padding: 5px 14px;
+            border-radius: 16px;
+            font-size: 0.95rem;
+        }
+
+        .story-dots {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 2px;
+        }
+        .story-dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #d7ccc8;
+            transition: 0.3s var(--bounce);
+            cursor: pointer;
+        }
+        .story-dot.active {
+            background: #ff7043;
+            transform: scale(1.3);
+            box-shadow: 0 0 10px #ff7043;
+        }
+        .story-dot.visited {
+            background: #ffb74d;
+            box-shadow: 0 0 6px #ffb74d;
+        }
+
+        .game-area, .mistake-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .game-clue, .mistake-clue {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .game-emoji-big {
+            font-size: 75px;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));
+        }
+        .options-grid {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+        .option-btn {
+            flex: 1 1 80px;
+            min-width: 75px;
+            max-width: 110px;
+            padding: 16px 8px;
+            border-radius: 18px;
+            border: 3px solid #ffe0b2;
+            background: #fff;
+            font-size: 2.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            font-family: var(--font);
+            color: #4e342e;
+            transition: 0.25s var(--bounce);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .option-btn:active { transform: scale(0.9); }
+        .option-btn.correct {
+            background: #c8e6c9 !important;
+            border-color: #66bb6a !important;
+            color: #2e7d32;
+            animation: pop 0.4s var(--bounce);
+        }
+        .option-btn.wrong {
+            animation: shake 0.5s ease;
+            background: #ffcdd2 !important;
+            border-color: #e57373 !important;
+            color: #b71c1c;
+        }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-7px); }
+            50% { transform: translateX(7px); }
+            75% { transform: translateX(-4px); }
+        }
+        .game-feedback-text, .mistake-feedback {
+            font-weight: 700;
+            min-height: 28px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .empty-mistake {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #6d4c41;
+            padding: 30px;
+            background: #fff9c4;
+            border-radius: 20px;
+            margin: 10px;
+        }
+
+        .clear-btn {
+            background: #ef9a9a;
+            border: none;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: 0.2s;
+        }
+        .clear-btn:hover { background: #e57373; }
+
+        .confetti-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .confetti {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            animation: confettiDrop 1.6s ease-out forwards;
+        }
+        @keyframes confettiDrop {
+            0% { transform: translateY(0) rotate(0); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-clouds">
+        <span class="cloud">☁️</span>
+        <span class="cloud">☁️</span>
+        <span class="cloud">☁️</span>
+    </div>
+    <div class="confetti-overlay" id="confettiContainer"></div>
+
+    <div class="story-book" id="storyBook">
+        <div class="header">
+            <div class="title-group">
+                <span class="title-horse">🐴</span>
+                <span class="title-text">小马过河</span>
+            </div>
+            <div class="star-badge" id="starBadge">
+                <span class="star-icon">⭐</span> <span id="starNumber">0</span>
+            </div>
+        </div>
+
+        <div class="mode-tabs">
+            <button class="mode-tab active" id="tabStory" onclick="switchMode('story')">📖 故事识字</button>
+            <button class="mode-tab" id="tabGame" onclick="switchMode('game')">🎮 过河挑战</button>
+            <button class="mode-tab" id="tabMistake" onclick="switchMode('mistake')">📝 错字本 <span id="mistakeCount">0</span></button>
+        </div>
+
+        <!-- 故事模式 -->
+        <div id="storyView">
+            <div class="scene-card" id="sceneCard">
+                <span class="scene-bg-element top-right">🌾</span>
+                <span class="scene-bg-element bottom-left">🌿</span>
+                <div class="story-emoji" id="storyEmoji">🐴</div>
+                <div class="pinyin-box" id="storyPinyin">mǎ</div>
+                <div class="big-character" id="storyChar" onclick="speakStoryChar()">马</div>
+                <div class="word-usage" id="storyWord">小<strong>马</strong>🐴</div>
+            </div>
+            <button class="speak-btn" id="speakStoryBtn" onclick="speakStoryChar()">🔊</button>
+            <div class="nav-controls">
+                <button class="nav-arrow" id="prevPageBtn" onclick="prevStoryPage()">◀</button>
+                <span class="page-indicator" id="pageIndicator">1 / 12</span>
+                <button class="nav-arrow" id="nextPageBtn" onclick="nextStoryPage()">▶</button>
+            </div>
+            <div class="story-dots" id="storyDots"></div>
+        </div>
+
+        <!-- 游戏模式 -->
+        <div id="gameView" style="display: none;">
+            <div class="game-area">
+                <div class="game-clue">
+                    <span style="font-weight:600;color:#5d4037;">🔍 看看图片，选正确的字！</span>
+                    <div class="game-emoji-big" id="gameEmoji">🐴</div>
+                    <div class="pinyin-box" id="gamePinyin">mǎ</div>
+                </div>
+                <div class="options-grid" id="optionsContainer">
+                    <button class="option-btn">马</button>
+                    <button class="option-btn">牛</button>
+                    <button class="option-btn">河</button>
+                </div>
+                <div class="game-feedback-text" id="gameFeedback"></div>
+                <button class="speak-btn" id="gameSpeakBtn" onclick="speakGameWord()">🔊</button>
+            </div>
+        </div>
+
+        <!-- 错字本模式 -->
+        <div id="mistakeView" style="display: none;">
+            <div class="mistake-area" id="mistakeContentArea">
+                <!-- 动态填充内容，如果错字为空则显示提示，否则显示类似故事卡片 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 小马过河 识字故事数据 ----------
+            const storyPages = [
+                { char: '马', pinyin: 'mǎ', emoji: '🐴', word: '小<strong>马</strong>🐴' },
+                { char: '妈', pinyin: 'mā', emoji: '👩🐴', word: '<strong>妈</strong>妈' },
+                { char: '河', pinyin: 'hé', emoji: '🌊', word: '小<strong>河</strong>' },
+                { char: '过', pinyin: 'guò', emoji: '🚶🌉', word: '<strong>过</strong>河' },
+                { char: '牛', pinyin: 'niú', emoji: '🐄', word: '老<strong>牛</strong>' },
+                { char: '水', pinyin: 'shuǐ', emoji: '💧', word: '<strong>水</strong>很浅' },
+                { char: '浅', pinyin: 'qiǎn', emoji: '🦶💧', word: '很<strong>浅</strong>' },
+                { char: '松', pinyin: 'sōng', emoji: '🐿️', word: '<strong>松</strong>鼠' },
+                { char: '鼠', pinyin: 'shǔ', emoji: '🐿️', word: '松<strong>鼠</strong>' },
+                { char: '深', pinyin: 'shēn', emoji: '🌊⬇️', word: '水很<strong>深</strong>' },
+                { char: '试', pinyin: 'shì', emoji: '🤔💪', word: '试一<strong>试</strong>' },
+                { char: '勇', pinyin: 'yǒng', emoji: '🦸🐴', word: '<strong>勇</strong>敢' }
+            ];
+
+            // 状态
+            let currentPage = 0;
+            let totalStars = 0;
+            let visitedPages = new Set();
+            let currentMode = 'story';
+            let mistakeSet = new Set(); // 错字索引集合
+
+            // 游戏状态
+            let gameCorrectCharIndex = -1;
+            let gameOptionsIndices = [];
+            let gameLocked = false;
+            let gameWrongAttempts = 0;
+
+            // 错字本状态
+            let mistakeCurrentIndex = 0; // 当前显示的错字在mistakePages中的索引
+            let mistakePages = []; // 动态从mistakeSet生成的页面数组
+
+            // DOM元素
+            const storyEmoji = document.getElementById('storyEmoji');
+            const storyPinyin = document.getElementById('storyPinyin');
+            const storyChar = document.getElementById('storyChar');
+            const storyWord = document.getElementById('storyWord');
+            const pageIndicator = document.getElementById('pageIndicator');
+            const storyDotsContainer = document.getElementById('storyDots');
+            const prevPageBtn = document.getElementById('prevPageBtn');
+            const nextPageBtn = document.getElementById('nextPageBtn');
+            const speakStoryBtn = document.getElementById('speakStoryBtn');
+            const starNumber = document.getElementById('starNumber');
+            const starBadge = document.getElementById('starBadge');
+            const sceneCard = document.getElementById('sceneCard');
+            const tabStory = document.getElementById('tabStory');
+            const tabGame = document.getElementById('tabGame');
+            const tabMistake = document.getElementById('tabMistake');
+            const storyView = document.getElementById('storyView');
+            const gameView = document.getElementById('gameView');
+            const mistakeView = document.getElementById('mistakeView');
+            const gameEmoji = document.getElementById('gameEmoji');
+            const gamePinyin = document.getElementById('gamePinyin');
+            const optionsContainer = document.getElementById('optionsContainer');
+            const gameFeedback = document.getElementById('gameFeedback');
+            const gameSpeakBtn = document.getElementById('gameSpeakBtn');
+            const confettiOverlay = document.getElementById('confettiContainer');
+            const mistakeCountSpan = document.getElementById('mistakeCount');
+            const mistakeContentArea = document.getElementById('mistakeContentArea');
+
+            function shuffle(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            function speakCharacter(charText) {
+                if (!('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(charText);
+                utter.lang = 'zh-CN';
+                utter.rate = 0.7;
+                utter.pitch = 1.2;
+                utter.volume = 1;
+                speakStoryBtn.classList.add('speaking');
+                gameSpeakBtn.classList.add('speaking');
+                utter.onend = () => {
+                    speakStoryBtn.classList.remove('speaking');
+                    gameSpeakBtn.classList.remove('speaking');
+                };
+                utter.onerror = () => {
+                    speakStoryBtn.classList.remove('speaking');
+                    gameSpeakBtn.classList.remove('speaking');
+                };
+                window.speechSynthesis.speak(utter);
+            }
+
+            function speakStoryChar() {
+                if (currentMode === 'story') speakCharacter(storyPages[currentPage].char);
+                else if (currentMode === 'mistake' && mistakePages.length > 0) speakCharacter(mistakePages[mistakeCurrentIndex].char);
+            }
+            function speakGameWord() {
+                if (currentMode === 'game' && gameCorrectCharIndex >= 0) speakCharacter(storyPages[gameCorrectCharIndex].char);
+            }
+            window.speakStoryChar = speakStoryChar;
+            window.speakGameWord = speakGameWord;
+
+            function addStar() {
+                totalStars++;
+                starNumber.textContent = totalStars;
+                starBadge.classList.remove('pulse');
+                void starBadge.offsetWidth;
+                starBadge.classList.add('pulse');
+                const rect = starBadge.getBoundingClientRect();
+                spawnConfetti(rect.left + rect.width/2, rect.top + rect.height/2, 16);
+            }
+
+            function spawnConfetti(x, y, count = 20) {
+                const colors = ['#ffb74d','#ff8a65','#64b5f6','#81c784','#ffd54f','#ba68c8','#f48fb1'];
+                for (let i=0; i<count; i++) {
+                    const conf = document.createElement('div');
+                    conf.className = 'confetti';
+                    conf.style.left = x + 'px';
+                    conf.style.top = y + 'px';
+                    conf.style.width = (8+Math.random()*16)+'px';
+                    conf.style.height = (8+Math.random()*16)+'px';
+                    conf.style.background = colors[Math.floor(Math.random()*colors.length)];
+                    conf.style.animationDuration = (1.2+Math.random()*1.5)+'s';
+                    conf.style.animationDelay = Math.random()*0.3+'s';
+                    confettiOverlay.appendChild(conf);
+                    setTimeout(() => conf.remove(), 2000);
+                }
+            }
+
+            function updateStoryUI() {
+                const page = storyPages[currentPage];
+                storyEmoji.textContent = page.emoji;
+                storyPinyin.textContent = page.pinyin;
+                storyChar.textContent = page.char;
+                storyWord.innerHTML = page.word;
+                pageIndicator.textContent = (currentPage+1) + ' / ' + storyPages.length;
+                storyChar.classList.remove('bounce-char');
+                void storyChar.offsetWidth;
+                storyChar.classList.add('bounce-char');
+                sceneCard.style.transform = 'scale(1.01)';
+                setTimeout(() => sceneCard.style.transform = 'scale(1)', 150);
+                prevPageBtn.disabled = currentPage === 0;
+                nextPageBtn.disabled = currentPage === storyPages.length - 1;
+                renderStoryDots();
+            }
+
+            function renderStoryDots() {
+                storyDotsContainer.innerHTML = '';
+                storyPages.forEach((_, idx) => {
+                    const dot = document.createElement('span');
+                    dot.className = 'story-dot';
+                    if (idx === currentPage) dot.classList.add('active');
+                    if (visitedPages.has(idx)) dot.classList.add('visited');
+                    dot.title = storyPages[idx].char;
+                    dot.addEventListener('click', () => {
+                        if (currentMode === 'story') goToPage(idx);
+                    });
+                    storyDotsContainer.appendChild(dot);
+                });
+            }
+
+            function goToPage(index) {
+                if (index === currentPage) return;
+                if (!visitedPages.has(currentPage)) {
+                    visitedPages.add(currentPage);
+                    addStar();
+                }
+                currentPage = index;
+                updateStoryUI();
+                speakStoryChar();
+            }
+
+            function nextStoryPage() {
+                if (currentPage < storyPages.length - 1) {
+                    if (!visitedPages.has(currentPage)) {
+                        visitedPages.add(currentPage);
+                        addStar();
+                    }
+                    currentPage++;
+                    updateStoryUI();
+                    speakStoryChar();
+                }
+            }
+
+            function prevStoryPage() {
+                if (currentPage > 0) {
+                    if (!visitedPages.has(currentPage)) {
+                        visitedPages.add(currentPage);
+                        addStar();
+                    }
+                    currentPage--;
+                    updateStoryUI();
+                    speakStoryChar();
+                }
+            }
+            window.nextStoryPage = nextStoryPage;
+            window.prevStoryPage = prevStoryPage;
+
+            // ---------- 错字本功能 ----------
+            function updateMistakeCountDisplay() {
+                mistakeCountSpan.textContent = mistakeSet.size;
+            }
+
+            function buildMistakePages() {
+                mistakePages = [];
+                mistakeSet.forEach(idx => {
+                    if (idx >= 0 && idx < storyPages.length) {
+                        mistakePages.push(storyPages[idx]);
+                    }
+                });
+            }
+
+            function renderMistakeView() {
+                buildMistakePages();
+                if (mistakePages.length === 0) {
+                    mistakeContentArea.innerHTML = `
+                        <div class="empty-mistake">
+                            🎉 还没有错字哦！<br>去“过河挑战”里试试吧~
+                        </div>`;
+                    return;
+                }
+                // 确保当前索引有效
+                if (mistakeCurrentIndex >= mistakePages.length) mistakeCurrentIndex = 0;
+                const page = mistakePages[mistakeCurrentIndex];
+                mistakeContentArea.innerHTML = `
+                    <div class="scene-card" id="mistakeCard">
+                        <span class="scene-bg-element top-right">📝</span>
+                        <span class="scene-bg-element bottom-left">🔁</span>
+                        <div class="story-emoji">${page.emoji}</div>
+                        <div class="pinyin-box">${page.pinyin}</div>
+                        <div class="big-character" onclick="speakStoryChar()">${page.char}</div>
+                        <div class="word-usage">${page.word}</div>
+                    </div>
+                    <button class="speak-btn" id="mistakeSpeakBtn" onclick="speakStoryChar()">🔊</button>
+                    <div class="nav-controls">
+                        <button class="nav-arrow" id="mistakePrevBtn" ${mistakeCurrentIndex === 0 ? 'disabled' : ''} onclick="prevMistake()">◀</button>
+                        <span class="page-indicator">${mistakeCurrentIndex+1} / ${mistakePages.length}</span>
+                        <button class="nav-arrow" id="mistakeNextBtn" ${mistakeCurrentIndex === mistakePages.length-1 ? 'disabled' : ''} onclick="nextMistake()">▶</button>
+                    </div>
+                    <div class="story-dots" id="mistakeDots"></div>
+                    <button class="clear-btn" onclick="clearMistakeSet()">🗑️ 清空错字本</button>
+                `;
+                // 渲染错字进度点
+                const dotsContainer = document.getElementById('mistakeDots');
+                if (dotsContainer) {
+                    dotsContainer.innerHTML = '';
+                    mistakePages.forEach((_, idx) => {
+                        const dot = document.createElement('span');
+                        dot.className = 'story-dot';
+                        if (idx === mistakeCurrentIndex) dot.classList.add('active');
+                        dot.addEventListener('click', () => {
+                            mistakeCurrentIndex = idx;
+                            renderMistakeView();
+                            speakStoryChar();
+                        });
+                        dotsContainer.appendChild(dot);
+                    });
+                }
+            }
+
+            function nextMistake() {
+                if (mistakeCurrentIndex < mistakePages.length - 1) {
+                    mistakeCurrentIndex++;
+                    renderMistakeView();
+                    speakStoryChar();
+                }
+            }
+            function prevMistake() {
+                if (mistakeCurrentIndex > 0) {
+                    mistakeCurrentIndex--;
+                    renderMistakeView();
+                    speakStoryChar();
+                }
+            }
+            window.nextMistake = nextMistake;
+            window.prevMistake = prevMistake;
+
+            function clearMistakeSet() {
+                if (confirm('确定要清空所有错字吗？')) {
+                    mistakeSet.clear();
+                    mistakeCurrentIndex = 0;
+                    updateMistakeCountDisplay();
+                    renderMistakeView();
+                }
+            }
+            window.clearMistakeSet = clearMistakeSet;
+
+            // ---------- 游戏模式 ----------
+            function generateGameQuestion() {
+                gameLocked = false;
+                gameWrongAttempts = 0;
+                gameFeedback.textContent = '';
+                gameFeedback.style.color = '#5d4037';
+                gameCorrectCharIndex = Math.floor(Math.random() * storyPages.length);
+                const correctIdx = gameCorrectCharIndex;
+                const otherIndices = [];
+                for (let i=0; i<storyPages.length; i++) {
+                    if (i !== correctIdx) otherIndices.push(i);
+                }
+                const distractors = shuffle(otherIndices).slice(0, 2);
+                gameOptionsIndices = shuffle([correctIdx, ...distractors]);
+                const correctPage = storyPages[correctIdx];
+                gameEmoji.textContent = correctPage.emoji;
+                gamePinyin.textContent = correctPage.pinyin;
+                optionsContainer.innerHTML = '';
+                gameOptionsIndices.forEach(idx => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = storyPages[idx].char;
+                    btn.addEventListener('click', (e) => handleGameOption(idx, btn));
+                    optionsContainer.appendChild(btn);
+                });
+                setTimeout(() => speakCharacter(correctPage.char), 300);
+            }
+
+            function handleGameOption(selectedIdx, buttonEl) {
+                if (gameLocked) return;
+                const allBtns = optionsContainer.querySelectorAll('.option-btn');
+                if (selectedIdx === gameCorrectCharIndex) {
+                    gameLocked = true;
+                    buttonEl.classList.add('correct');
+                    gameFeedback.textContent = '🎉 太棒了！答对啦！';
+                    gameFeedback.style.color = '#2e7d32';
+                    addStar();
+                    visitedPages.add(gameCorrectCharIndex);
+                    renderStoryDots();
+                    spawnConfetti(buttonEl.getBoundingClientRect().left + buttonEl.offsetWidth/2, buttonEl.getBoundingClientRect().top + buttonEl.offsetHeight/2, 20);
+                    setTimeout(generateGameQuestion, 1600);
+                } else {
+                    gameWrongAttempts++;
+                    buttonEl.classList.add('wrong');
+                    setTimeout(() => buttonEl.classList.remove('wrong'), 500);
+                    // 将错误字加入错字库
+                    mistakeSet.add(gameCorrectCharIndex);
+                    updateMistakeCountDisplay();
+                    if (gameWrongAttempts >= 2) {
+                        gameLocked = true;
+                        const correctBtn = Array.from(allBtns).find(b => b.textContent === storyPages[gameCorrectCharIndex].char);
+                        if (correctBtn) correctBtn.classList.add('correct');
+                        gameFeedback.textContent = '💡 正确答案是「' + storyPages[gameCorrectCharIndex].char + '」，已加入错字本~';
+                        gameFeedback.style.color = '#c62828';
+                        setTimeout(generateGameQuestion, 2200);
+                    } else {
+                        gameFeedback.textContent = '🤔 再想想，你可以的！';
+                        gameFeedback.style.color = '#e65100';
+                    }
+                }
+            }
+
+            // 模式切换
+            function switchMode(mode) {
+                currentMode = mode;
+                // 重置UI显示
+                storyView.style.display = 'none';
+                gameView.style.display = 'none';
+                mistakeView.style.display = 'none';
+                tabStory.classList.remove('active');
+                tabGame.classList.remove('active');
+                tabMistake.classList.remove('active');
+
+                if (mode === 'story') {
+                    storyView.style.display = '';
+                    tabStory.classList.add('active');
+                    updateStoryUI();
+                    renderStoryDots();
+                    speakStoryChar();
+                } else if (mode === 'game') {
+                    gameView.style.display = '';
+                    tabGame.classList.add('active');
+                    generateGameQuestion();
+                } else if (mode === 'mistake') {
+                    mistakeView.style.display = '';
+                    tabMistake.classList.add('active');
+                    mistakeCurrentIndex = 0;
+                    renderMistakeView();
+                    if (mistakePages.length > 0) speakStoryChar();
+                }
+            }
+            window.switchMode = switchMode;
+
+            // 键盘支持
+            document.addEventListener('keydown', (e) => {
+                if (currentMode === 'story') {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); nextStoryPage(); }
+                    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prevStoryPage(); }
+                    else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); speakStoryChar(); }
+                } else if (currentMode === 'game' && !gameLocked) {
+                    if (e.key >= '1' && e.key <= '3') {
+                        e.preventDefault();
+                        const idx = parseInt(e.key) - 1;
+                        const btns = optionsContainer.querySelectorAll('.option-btn');
+                        if (idx < btns.length) {
+                            const btn = btns[idx];
+                            const selectedChar = btn.textContent;
+                            const selectedIdx = gameOptionsIndices.find(i => storyPages[i].char === selectedChar);
+                            if (selectedIdx !== undefined) handleGameOption(selectedIdx, btn);
+                        }
+                    } else if (e.key === ' ') { e.preventDefault(); speakGameWord(); }
+                } else if (currentMode === 'mistake' && mistakePages.length > 0) {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); nextMistake(); }
+                    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prevMistake(); }
+                    else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); speakStoryChar(); }
+                }
+            });
+
+            // 触摸滑动
+            let touchStartX = 0;
+            document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, {passive: true});
+            document.addEventListener('touchend', e => {
+                if (currentMode === 'story') {
+                    const dx = e.changedTouches[0].clientX - touchStartX;
+                    if (Math.abs(dx) > 45) {
+                        if (dx < 0) nextStoryPage();
+                        else prevStoryPage();
+                    }
+                } else if (currentMode === 'mistake' && mistakePages.length > 0) {
+                    const dx = e.changedTouches[0].clientX - touchStartX;
+                    if (Math.abs(dx) > 45) {
+                        if (dx < 0) nextMistake();
+                        else prevMistake();
+                    }
+                }
+            });
+
+            // 初始化
+            visitedPages.add(0);
+            updateStoryUI();
+            renderStoryDots();
+            speakStoryChar();
+            updateMistakeCountDisplay();
+            console.log('🐴 小马过河识字园（含错字本）启动啦！');
+        })();
+    </script>
+</body>
+</html>
